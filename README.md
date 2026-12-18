@@ -1,2 +1,1 @@
 # as-global-sahayak
-public 
