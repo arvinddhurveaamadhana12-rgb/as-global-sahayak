@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A S Global Sahayak</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07152f;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:linear-gradient(135deg,#204987,#07152f);border-bottom:1px solid #d9b75b}
+.brand{font-size:22px;color:#ffd978;font-weight:bold}
+.owner{font-size:12px;margin-top:8px}
+main{padding:18px;max-width:760px;margin:auto}
+h2,h3{color:#ffd978}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item,.panel{padding:17px;background:#142e55;border:1px solid #c9a84d88;border-radius:15px;text-align:center}
+.item{cursor:pointer;min-height:105px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.item:active{transform:scale(.98)}
+.symbol{font-size:30px}
+button{padding:14px;border:0;border-radius:10px;background:#ffd978;color:#17233c;font-weight:bold;width:100%;margin-top:12px;font-size:15px;cursor:pointer}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #ffd978;margin:9px 0;background:white;color:#17233c}
+.screen{display:none}
+.note{font-size:13px;color:#d5e2fa;line-height:1.6}
+.member{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #ffffff33;text-align:left}
+.member img{width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #ffd978;background:#263e60}
+.member-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.remove{width:auto;padding:8px 12px;background:#b72d3d;color:white;margin:0}
+.danger{background:#c62838;color:white}
+.status{min-height:22px}
+@media(max-width:360px){main{padding:12px}.grid{gap:8px}.item{padding:12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">👑 A S GLOBAL SAHAYAK</div><div class="owner">MR. ARVIND DHURVE | MD &amp; CEO</div></header>
+<main>
+<section id="home">
+<h2>नमस्ते! आपका स्वागत है।</h2><p>एक ऐप, सबकी मदद 🌍</p><h2>आपकी सहायता के लिए</h2>
+<div class="grid">
+<div class="item">💼<br>नौकरी और रोजगार</div><div class="item">🎓<br>शिक्षा और पढ़ाई</div>
+<div class="item">🌾<br>किसान सहायता</div><div class="item">🏛️<br>सरकारी योजनाएँ</div>
+<div class="item">📈<br>बिजनेस सहायता</div><div class="item">🤖<br>AI Global Sahayak</div>
+<div class="item" onclick="showFamily()">🛡️<br>Family Security &amp; SOS</div><div class="item">💬<br>Customer Chat</div>
+</div></section>
+<section id="family" class="screen">
+<h2>🛡️ Family Security</h2>
+<div class="panel"><h3>👨‍👩‍👧‍👦 परिवार का सदस्य जोड़ें</h3>
+<input id="memberName" placeholder="सदस्य का नाम" autocomplete="name">
+<input id="memberMobile" type="tel" maxlength="10" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर">
+<p class="note">सदस्य की प्रोफाइल फोटो चुनें (वैकल्पिक)</p><input id="memberPhoto" type="file" accept="image/*">
+<button type="button" onclick="addMember()">+ सदस्य जोड़ें</button><p class="note status" id="addMessage" aria-live="polite"></p></div>
+<div class="panel" style="margin-top:15px"><h3>परिवार के सदस्य</h3><div id="members" class="note">अभी कोई सदस्य नहीं जुड़ा है।</div></div>
+<div class="panel" style="margin-top:15px"><h3>🔗 परिवार को Invite करें</h3>
+<button type="button" onclick="createInvite()">Invite Link बनाएँ</button><input id="inviteLink" readonly placeholder="Invite Link यहाँ आएगा">
+<button type="button" onclick="shareInvite()">WhatsApp पर शेयर करें</button>
+<p class="note status" id="inviteMessage" aria-live="polite">यह लिंक अभी केवल निमंत्रण साझा करता है; दूसरे फोन पर सदस्य अपने-आप सिंक नहीं होंगे।</p></div>
+<div class="panel" style="margin-top:15px"><h3>🚨 Emergency SOS</h3>
+<button type="button" class="danger" onclick="SOSDemo()">🚨 SOS शुरू करें</button>
+<p class="note status" id="sosMessage" aria-live="polite">यह अभी केवल डेमो है। असली अलर्ट नहीं भेजा जाता।</p></div>
+<button type="button" onclick="showHome()">← Home पर जाएँ</button>
+</section></main>
+<script>
+"use strict";
+const STORAGE_KEY="asFamilyMembers";
+let familyMembers=[];
+let sosCountdownTimer=null;
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");familyMembers=Array.isArray(saved)?saved:[];}catch(e){familyMembers=[];}
+function showFamily(){document.getElementById("home").style.display="none";document.getElementById("family").style.display="block";renderMembers();}
+function showHome(){document.getElementById("family").style.display="none";document.getElementById("home").style.display="block";}
+function saveMembers(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(familyMembers));return true;}catch(e){document.getElementById("addMessage").textContent="स्टोरेज भर गया है। छोटी फोटो चुनें या कुछ सदस्य हटाएँ।";return false;}}
+function renderMembers(){const box=document.getElementById("members");box.replaceChildren();if(!familyMembers.length){box.textContent="अभी कोई सदस्य नहीं जुड़ा है।";return;}
+familyMembers.forEach((member,index)=>{const row=document.createElement("div");row.className="member";const img=document.createElement("img");img.alt="सदस्य फोटो";if(member.photo)img.src=member.photo;const info=document.createElement("div");info.className="member-info";const name=document.createElement("strong");name.textContent=member.name;const mobile=document.createElement("div");mobile.textContent=member.mobile;info.append(name,mobile);const remove=document.createElement("button");remove.type="button";remove.className="remove";remove.textContent="हटाएँ";remove.onclick=()=>removeMember(index);row.append(img,info,remove);box.appendChild(row);});}
+function addMember(){const name=document.getElementById("memberName").value.trim();const mobile=document.getElementById("memberMobile").value.trim();const file=document.getElementById("memberPhoto").files[0];const msg=document.getElementById("addMessage");
+if(!name||!/^[6-9][0-9]{9}$/.test(mobile)){msg.textContent="सही नाम और 10 अंकों का भारतीय मोबाइल नंबर डालें।";return;}
+if(familyMembers.some(m=>m.mobile===mobile)){msg.textContent="यह मोबाइल नंबर पहले से इस फोन में जुड़ा है।";return;}
+if(file){if(!file.type.startsWith("image/")){msg.textContent="कृपया सही फोटो फ़ाइल चुनें।";return;}if(file.size>8*1024*1024){msg.textContent="फोटो 8 MB से छोटी चुनें।";return;}
+const reader=new FileReader();reader.onload=e=>compressPhoto(e.target.result,photo=>storeMember(name,mobile,photo));reader.onerror=()=>{msg.textContent="फोटो पढ़ी नहीं जा सकी।";};reader.readAsDataURL(file);}else storeMember(name,mobile,"");}
+function compressPhoto(source,callback){const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");const scale=Math.min(1,400/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);callback(canvas.toDataURL("image/jpeg",0.65));};img.onerror=()=>callback("");img.src=source;}
+function storeMember(name,mobile,photo){familyMembers.push({name,mobile,photo});if(!saveMembers()){familyMembers.pop();return;}renderMembers();document.getElementById("memberName").value="";document.getElementById("memberMobile").value="";document.getElementById("memberPhoto").value="";document.getElementById("addMessage").textContent="सदस्य इस फोन में सेव हो गया है। दूसरे फोन से साझा नहीं हुआ है।";}
+function removeMember(index){if(!confirm("क्या इस सदस्य को इस फोन से हटाना चाहते हैं?"))return;const removed=familyMembers.splice(index,1);if(!saveMembers()){familyMembers.splice(index,0,...removed);return;}renderMembers();document.getElementById("addMessage").textContent="सदस्य हटा दिया गया।";}
+function createInvite(){const linkBox=document.getElementById("inviteLink");const msg=document.getElementById("inviteMessage");if(!window.crypto||!crypto.getRandomValues){msg.textContent="इस ब्राउज़र में सुरक्षित लिंक बनाना उपलब्ध नहीं है।";return;}const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);const token=Array.from(bytes,v=>v.toString(16).padStart(2,"0")).join("");linkBox.value=location.href.split("#")[0]+"#invite="+token;msg.textContent="निमंत्रण लिंक तैयार है। यह डेमो लिंक है; इससे दूसरे फोन पर सदस्य अपने-आप नहीं जुड़ेंगे।";}
+async function shareInvite(){const link=document.getElementById("inviteLink").value.trim();const msg=document.getElementById("inviteMessage");if(!link){msg.textContent="पहले Invite Link बनाएँ।";return;}const text="A S Global Sahayak Family में जुड़ने का निमंत्रण:\n"+link;const url="https://wa.me/?text="+encodeURIComponent(text);
+try{if(navigator.share){await navigator.share({title:"A S Global Sahayak",text});}else{window.open(url,"_blank","noopener,noreferrer");}}catch(e){if(e&&e.name==="AbortError")return;window.open(url,"_blank","noopener,noreferrer");}}
+function SOSDemo(){const msg=document.getElementById("sosMessage");if(sosCountdownTimer)clearInterval(sosCountdownTimer);let seconds=10;
+msg.innerHTML='<div style="text-align:center;padding:12px"><h3 style="color:#ff7777">🚨 Emergency SOS डेमो</h3><h2 id="sosCountdownNumber" style="font-size:40px;color:#ff7777">10</h2><p>डेमो पूरा होने में सेकंड बाकी हैं। कोई अलर्ट नहीं भेजा जाएगा।</p><button type="button" onclick="cancelSOSCountdown()" style="background:#333;color:white">❌ Cancel SOS</button></div>';
+sosCountdownTimer=setInterval(()=>{seconds--;const counter=document.getElementById("sosCountdownNumber");if(counter)counter.textContent=String(seconds);if(seconds<=0){clearInterval(sosCountdownTimer);sosCountdownTimer=null;msg.innerHTML="<h3 style='color:#ff7777'>🚨 डेमो पूरा हुआ</h3><p>यह केवल डेमो है। किसी परिवार सदस्य को अलर्ट या लोकेशन नहीं भेजी गई।</p>";}},1000);}
+function cancelSOSCountdown(){if(sosCountdownTimer){clearInterval(sosCountdownTimer);sosCountdownTimer=null;}document.getElementById("sosMessage").innerHTML='<p style="color:#8ee6a0;font-weight:bold">✅ SOS डेमो रद्द कर दिया गया।</p>';}
+renderMembers();
+</script>
+</body></html>
